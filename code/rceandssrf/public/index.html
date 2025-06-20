@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Vulnerable App UI</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 700px;
+        margin: 2rem auto;
+      }
+      form {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        border: 1px solid #ccc;
+      }
+      label {
+        display: block;
+        margin-top: 0.5rem;
+      }
+      button {
+        margin-top: 1rem;
+      }
+      pre {
+        background: #eee;
+        padding: 1rem;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Vulnerable App Interface</h1>
+
+    <form id="rceForm">
+      <h2>Remote Command Execution (/rce)</h2>
+      <label>
+        Command:
+        <input type="text" name="cmd" required placeholder="e.g. ls" />
+      </label>
+      <button type="submit">Run Command</button>
+      <pre id="rceOutput"></pre>
+    </form>
+
+    <form id="ssrfForm">
+      <h2>Server-Side Request Forgery (/ssrf)</h2>
+      <label>
+        URL:
+        <input
+          type="url"
+          name="url"
+          required
+          placeholder="e.g. http://example.com"
+        />
+      </label>
+      <button type="submit">Fetch URL</button>
+      <pre id="ssrfOutput"></pre>
+    </form>
+
+    <script>
+      async function postJSON(url, data) {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        return res.text();
+      }
+
+      document
+        .getElementById("rceForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const cmd = e.target.cmd.value;
+          const output = await postJSON("/rce", { cmd });
+          document.getElementById("rceOutput").textContent = output;
+        });
+
+      document
+        .getElementById("ssrfForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const url = e.target.url.value;
+          const output = await postJSON("/ssrf", { url });
+          document.getElementById("ssrfOutput").textContent = output;
+        });
+    </script>
+  </body>
+</html>
