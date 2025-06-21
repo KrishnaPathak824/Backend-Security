@@ -39,7 +39,7 @@ Remote code executions (RCEs) usually occur due to malicious malware downloaded 
 
 ---
 
-## Remote Code Execution (RCE) prevention methods:
+### Remote Code Execution (RCE) prevention methods:
 
 ### 1. Validating input and restricting to commands like ls, pwd instead of executing all the system commands.
 
@@ -99,7 +99,7 @@ By manipulation variables that reference files with“dot-dot-slash (../)” seq
 
 ---
 
-## Path Traversal attacks prevention methods:
+### Path Traversal attacks prevention methods:
 
 ### 1. Sanitizing user input.
 
@@ -117,13 +117,15 @@ A Server-Side Request Forgery (SSRF) attack enables an attacker to manipulate th
 
 ---
 
-**Created a node application in the VM using Express.js allowing users to fetch URL for content of different website.**
+**Created a node application in the VM using Express.js allowing users to fetch URL for content of different website or file requests to internal or external resources.**
 
 ![alt text](image-12.png)
 
 **The application has `POST` request to fetch URL using `axios.get` without validation or restrictions.**
 
-![alt text](image-20.png)
+**The application also includes `fs.readFileSync` for `file://` URLs without validation or restrictions.**
+
+![alt text](image-25.png)
 
 **The frontend includes a form for the URL that needs to be fetched**
 
@@ -135,8 +137,34 @@ A Server-Side Request Forgery (SSRF) attack enables an attacker to manipulate th
 
 ![alt text](image-23.png)
 
+**The application has `/admin` internal endpoint where sensitive information are stored.**
+
+![alt text](image-26.png)
+
+---
+
+### Exploitation cases:
+
 **If the attacker knows where the server is running they may access those URL to get data from the application itself.**
 
 ![alt text](image-24.png)
+
+**The attacker can try to access admin endpoint to access internal data of the application.**
+
+**The `/admin` endpoint is restricted to localhost, but SSRF bypasses this as the request originates from the server.**
+
+![alt text](image-28.png)
+
+**The attackers can submit file URLs to access secret files, internal resources inside the application system.**
+
+![alt text](image-27.png)
+
+---
+
+### SSRF prevention methods:
+
+**Validate and sanitize all user-supplied URLs and network requests.**
+
+**Restrict outbound requests to only trusted destinations.**
 
 ---
